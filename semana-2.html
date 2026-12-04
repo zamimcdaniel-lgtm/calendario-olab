@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Calendario O-Lab · Semana 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: hoja de emisión de la semana. Hero con la pieza ancla, luego estrategia, parrilla día a día, piezas, video, medición y pendientes. Dark-first con la paleta O-Lab. */
+:root{
+  --bg:#0F0F10; --surface:#18181B; --surface-2:#202024; --line:#2C2C31;
+  --fg:#F5F3F0; --muted:#A8A49E; --accent:#FF6300; --accent-soft:rgba(255,99,0,.14); --on-accent:#111111;
+  --ok:#4CC584; --ok-soft:rgba(76,197,132,.14); --warn:#F2B13A; --warn-soft:rgba(242,177,58,.14); --todo:#9C98A3; --todo-soft:rgba(156,152,163,.16);
+  --font:"Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#F6F5F2; --surface:#FFFFFF; --surface-2:#EFEDE9; --line:#E2DED8;
+  --fg:#141414; --muted:#5F5B55; --accent:#D95300; --accent-soft:rgba(217,83,0,.10); --on-accent:#FFFFFF;
+  --ok:#1D8A50; --ok-soft:rgba(29,138,80,.10); --warn:#A86A00; --warn-soft:rgba(168,106,0,.10); --todo:#6A6670; --todo-soft:rgba(106,102,112,.10);
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#F6F5F2; --surface:#FFFFFF; --surface-2:#EFEDE9; --line:#E2DED8;
+  --fg:#141414; --muted:#5F5B55; --accent:#D95300; --accent-soft:rgba(217,83,0,.10); --on-accent:#FFFFFF;
+  --ok:#1D8A50; --ok-soft:rgba(29,138,80,.10); --warn:#A86A00; --warn-soft:rgba(168,106,0,.10); --todo:#6A6670; --todo-soft:rgba(106,102,112,.10);
+  color-scheme:light; }
+
+*{box-sizing:border-box}
+body{background:var(--bg); color:var(--fg); font-family:var(--font); font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1,h2,h3{text-wrap:balance; margin:0; line-height:1.15; letter-spacing:-.01em}
+p{margin:0}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.eyebrow{font-size:.75rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent)}
+.muted{color:var(--muted)}
+a{color:var(--accent)}
+a:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+
+/* Hero */
+.hero{padding-block:48px 40px; border-bottom:1px solid var(--line)}
+.hero-grid{display:grid; grid-template-columns:1.05fr 1fr; gap:40px; align-items:center}
+.hero h1{font-size:clamp(2rem, 4.4vw, 3.3rem); font-weight:800; margin-top:14px}
+.hero h1 em{font-style:normal; color:var(--accent)}
+.hero .lead{font-size:1.1rem; color:var(--muted); margin-top:18px; max-width:52ch}
+.facts{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px 28px; margin-top:28px}
+.facts dt{font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.facts dd{margin:4px 0 0; font-weight:600}
+.anchor{margin:0}
+.anchor img{display:block; width:100%; border-radius:10px; border:1px solid var(--line)}
+.anchor figcaption{font-size:.85rem; color:var(--muted); margin-top:10px}
+
+.toc{display:flex; flex-wrap:wrap; gap:8px; margin-top:32px}
+.toc a{font-size:.85rem; font-weight:600; text-decoration:none; color:var(--fg); border:1px solid var(--line); padding:6px 12px; border-radius:999px}
+.toc a:hover{border-color:var(--accent); color:var(--accent)}
+
+/* Sections */
+section{padding-block:56px; border-bottom:1px solid var(--line)}
+.sec-head{display:flex; align-items:baseline; gap:16px; margin-bottom:28px; flex-wrap:wrap}
+.sec-head .num{font-family:var(--mono); color:var(--accent); font-weight:600}
+.sec-head h2{font-size:clamp(1.5rem, 2.6vw, 2rem); font-weight:800}
+.sec-head p{flex-basis:100%; color:var(--muted); max-width:68ch}
+
+/* Strategy */
+.flow{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; counter-reset:step}
+.idea{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:22px; display:flex; flex-direction:column; gap:12px; min-width:0}
+.idea .when{font-family:var(--mono); font-size:.8rem; color:var(--muted)}
+.idea h3{font-size:1.2rem; font-weight:700}
+.idea .role{display:inline-block; align-self:flex-start; font-size:.75rem; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent)}
+.idea dl{margin:0; display:grid; gap:8px; font-size:.92rem}
+.idea dt{font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.idea dd{margin:0}
+.idea .ids{font-family:var(--mono); font-size:.8rem; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; margin-top:auto}
+.channels{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-top:24px}
+.channel{padding:18px 0 0; border-top:2px solid var(--fg); min-width:0}
+.channel h3{font-size:1rem; font-weight:700}
+.channel p{font-size:.92rem; color:var(--muted); margin-top:6px}
+
+/* Calendar */
+.day{display:grid; grid-template-columns:150px minmax(0,1fr); gap:24px; padding-block:20px; border-top:1px solid var(--line)}
+.day:first-of-type{border-top:0}
+.day-label{font-weight:800; font-size:1.05rem}
+.day-label small{display:block; font-weight:500; font-size:.82rem; color:var(--muted); margin-top:2px}
+.day.is-key .day-label{color:var(--accent)}
+.slots{display:grid; gap:10px; min-width:0}
+.slot{display:grid; grid-template-columns:118px 92px minmax(0,1fr) auto; gap:14px; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px 16px}
+.slot.event{border-color:var(--accent); background:var(--accent-soft)}
+.slot.internal{background:transparent; border-style:dashed}
+.time{font-family:var(--mono); font-variant-numeric:tabular-nums; font-weight:600; font-size:.95rem; line-height:1.3}
+.time small{display:block; font-weight:400; font-size:.75rem; color:var(--muted)}
+.chan{font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:4px 8px; border-radius:6px; background:var(--surface-2); text-align:center}
+.what{min-width:0}
+.what b{font-family:var(--mono); font-size:.8rem; color:var(--accent); margin-right:6px}
+.what span{font-weight:600}
+.what small{display:block; color:var(--muted); font-size:.82rem}
+.pill{font-size:.72rem; font-weight:700; padding:4px 10px; border-radius:999px; white-space:nowrap}
+.pill.ok{background:var(--ok-soft); color:var(--ok)}
+.pill.warn{background:var(--warn-soft); color:var(--warn)}
+.pill.todo{background:var(--todo-soft); color:var(--todo)}
+.pill.live{background:var(--accent); color:var(--on-accent)}
+.legend{display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; font-size:.82rem; color:var(--muted); align-items:center}
+
+/* Pieces */
+.piece{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:32px; padding-block:32px; border-top:1px solid var(--line)}
+.piece:first-of-type{border-top:0; padding-top:0}
+.piece-head{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px}
+.piece-head .id{font-family:var(--mono); font-weight:600; color:var(--accent)}
+.piece-head h3{font-size:1.3rem; font-weight:700; flex-basis:100%}
+.strip{display:grid; gap:10px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory}
+.strip.c6{grid-template-columns:repeat(6, minmax(110px,1fr))}
+.strip.c4{grid-template-columns:repeat(4, minmax(130px,1fr))}
+.strip.c3{grid-template-columns:repeat(3, minmax(130px,1fr))}
+.strip figure{margin:0; scroll-snap-align:start; min-width:0}
+.strip img{display:block; width:100%; border-radius:8px; border:1px solid var(--line); background:var(--surface-2)}
+.strip figcaption{font-family:var(--mono); font-size:.72rem; color:var(--muted); margin-top:6px}
+.flag{font-family:var(--font); color:var(--warn); font-weight:600}
+.spec{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; display:grid; gap:14px; align-content:start; font-size:.9rem; min-width:0}
+.spec div{display:grid; gap:2px}
+.spec dt{font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.spec dd{margin:0; overflow-wrap:anywhere}
+.spec dl{margin:0; display:grid; gap:14px}
+.hook{font-size:1.05rem; font-weight:600; line-height:1.4; border-left:3px solid var(--accent); padding-left:14px; margin-bottom:16px; max-width:60ch}
+.missing{border:1px dashed var(--line); border-radius:10px; padding:22px; color:var(--muted); font-size:.92rem}
+.missing strong{color:var(--fg)}
+
+/* Storyboard */
+.board{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px}
+.frame{margin:0; min-width:0}
+.frame .shot{position:relative; aspect-ratio:9/16; max-width:100%; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:var(--surface-2)}
+.frame img{display:block; width:100%; height:100%; object-fit:cover}
+.frame .tc{position:absolute; left:8px; top:8px; font-family:var(--mono); font-size:.72rem; font-weight:600; background:rgba(0,0,0,.72); color:#fff; padding:3px 7px; border-radius:5px}
+.frame .empty{display:flex; align-items:center; justify-content:center; height:100%; padding:16px; text-align:center; font-size:.85rem; color:var(--muted)}
+.frame figcaption{font-size:.85rem; margin-top:8px}
+.frame figcaption b{display:block; font-weight:700}
+.frame figcaption span{color:var(--muted)}
+.ver{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-top:28px}
+.ver div{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px; font-size:.9rem; min-width:0}
+.ver b{display:block; margin-bottom:4px}
+
+/* Tables */
+.tbl{overflow-x:auto; border:1px solid var(--line); border-radius:12px}
+table{border-collapse:collapse; width:100%; min-width:720px; font-size:.9rem}
+th,td{text-align:left; padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:top}
+th{font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); background:var(--surface)}
+tr:last-child td{border-bottom:0}
+td.mono, td .mono{font-size:.82rem}
+.two{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; margin-top:24px}
+.note{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; font-size:.92rem; min-width:0}
+.note h3{font-size:1rem; font-weight:700; margin-bottom:8px}
+.note ul{margin:8px 0 0; padding-left:18px; display:grid; gap:6px}
+code{font-family:var(--mono); font-size:.82em; background:var(--surface-2); padding:1px 6px; border-radius:4px; overflow-wrap:anywhere}
+
+/* Pending */
+.todo-list{list-style:none; margin:0; padding:0; display:grid; gap:12px}
+.todo-list li{display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:start; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px}
+.todo-list h3{font-size:1rem; font-weight:700}
+.todo-list p{font-size:.92rem; color:var(--muted); margin-top:4px}
+.total{display:flex; gap:12px; align-items:baseline; margin-top:16px; font-size:.95rem}
+.total b{font-family:var(--mono); font-size:1.3rem; color:var(--accent)}
+
+footer{padding-block:32px 48px; font-size:.82rem; color:var(--muted)}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .flow,.channels,.ver{grid-template-columns:1fr}
+  .piece{grid-template-columns:1fr}
+  .board{grid-template-columns:repeat(2, minmax(0,1fr))}
+  .two{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .day{grid-template-columns:1fr; gap:10px}
+  .slot{grid-template-columns:auto minmax(0,1fr); grid-template-areas:"time pill" "chan chan" "what what"; gap:8px 12px}
+  .slot .time{grid-area:time}
+  .slot .pill{grid-area:pill; justify-self:end; align-self:start}
+  .slot .chan{grid-area:chan; justify-self:start}
+  .slot .what{grid-area:what}
+  .facts{grid-template-columns:1fr}
+  section{padding-block:40px}
+}
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important} }
+html{scroll-behavior:smooth}
+</style>
+<style>body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<style>
+.weeks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.weeks a{font-size:.82rem;font-weight:700;text-decoration:none;color:var(--muted);border:1px solid var(--line);padding:6px 14px;border-radius:999px}
+.weeks a:hover{color:var(--fg);border-color:var(--fg)}
+.weeks a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.glance{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:18px;min-width:0}
+.glance .big{font-family:var(--mono);font-size:2.8rem;font-weight:600;color:var(--accent);line-height:1}
+.glance .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);padding-top:16px}
+.glance .row-1{border-top:1px solid var(--line);padding-top:16px}
+.glance .row b{display:block;font-family:var(--mono);font-size:1.4rem}
+.glance .row span{font-size:.8rem;color:var(--muted)}
+.kw{display:flex;gap:8px;flex-wrap:wrap}
+.kw span{font-family:var(--mono);font-weight:600;font-size:.85rem;padding:4px 10px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.sub{font-size:.75rem;color:var(--muted);margin:22px 0 10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.beats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.beat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;align-content:start;min-width:0;font-size:.88rem}
+.beat .tc{font-family:var(--mono);font-size:.72rem;font-weight:600;color:var(--accent)}
+.beat b{font-weight:700;line-height:1.35}
+.beat small{color:var(--muted);font-size:.8rem;line-height:1.4}
+.beat.real{border-color:var(--accent);background:var(--accent-soft)}
+.slides{display:grid;grid-template-columns:repeat(8,minmax(120px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.sl{aspect-ratio:4/5;background:#FFFFFF;color:#141414;border-radius:8px;border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;font-size:.74rem;line-height:1.3;min-width:0;scroll-snap-align:start}
+.sl .n{font-family:var(--mono);font-weight:700;color:#E85A00;font-size:.85rem}
+.sl b{font-weight:800;font-size:.84rem;line-height:1.2}
+.sl.dark{background:#111111;color:#F5F3F0;border-color:#111111}
+.sl.dark .n{color:#FF6300}
+@media (max-width:900px){.beats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.glance .row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="weeks" aria-label="Semanas"><a href="semana-1.html">Semana 1 · 2–8 dic</a><a href="semana-2.html" aria-current="page">Semana 2 · 9–15 dic</a></nav>
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Plan orgánico 30 días · Semana 2 de 4</p>
+        <h1>Del caso práctico a la <em>demo con tu propio procedimiento</em></h1>
+        <p class="lead">Contenido de LinkedIn, Instagram y Facebook del 9 al 15 de diciembre de 2026: qué sale, cuándo, en qué formato, para quién y cómo vamos a saber si funcionó.</p>
+        <dl class="facts">
+          <div><dt>Fechas</dt><dd>Mié 9 al mar 15 de diciembre</dd></div>
+          <div><dt>Publicaciones</dt><dd>10 piezas en 3 canales + historias</dd></div>
+          <div><dt>Revisiones</dt><dd>Día 7 (mié 9) y día 14 (mar 15)</dd></div>
+          <div><dt>Estado</dt><dd>En producción: se prepara el vie 4, lun 7 y mié 9</dd></div>
+        </dl>
+      </div>
+      <div class="glance">
+        <div><p class="big">10</p><p class="muted">publicaciones en la semana</p></div>
+        <div class="row">
+          <div><b>3</b><span>LinkedIn</span></div>
+          <div><b>3</b><span>Instagram</span></div>
+          <div><b>3</b><span>Facebook</span></div>
+          <div><b>1</b><span>Historias</span></div>
+        </div>
+        <div class="row-1">
+          <p class="muted" style="font-size:.8rem;margin-bottom:8px">Palabras clave por DM</p>
+          <div class="kw"><span>PICKING</span><span>DNC</span><span>SOP</span></div>
+        </div>
+      </div>
+    </div>
+    <nav class="toc" aria-label="Secciones">
+      <a href="#estrategia">Estrategia</a>
+      <a href="#calendario">Calendario y horas</a>
+      <a href="#piezas">Piezas</a>
+      <a href="#medicion">Medición</a>
+      <a href="#produccion">Producción</a>
+      <a href="#pendientes">Pendientes</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="estrategia">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">01</span><h2>Estrategia de la semana</h2>
+      <p>Tres ideas en secuencia: un caso para comentar (logística), una guía para planear 2027 (RR. HH.) y el producto por dentro para pedir la demo.</p></div>
+    <div class="flow">
+      <article class="idea">
+        <span class="when">Mié 9 → Jue 10</span>
+        <span class="role">Alcance y conversación</span>
+        <h3>¿Qué harías? La etiqueta no coincide</h3>
+        <dl>
+          <div><dt>Público</dt><dd>Logística, CEDIS y capacitación operativa</dd></div>
+          <div><dt>Mensaje</dt><dd>Pedido urgente: la ubicación dice 4471-B y la caja dice 4471-D. El espectador elige A o B y ve qué pasa con cada opción.</dd></div>
+          <div><dt>Meta</dt><dd>Comentarios A/B y mensajes directos con la palabra PICKING</dd></div>
+        </dl>
+        <p class="ids">LI-04 · IG-04 · HS-03 · FB-04</p>
+      </article>
+      <article class="idea">
+        <span class="when">Jue 10 → Vie 11</span>
+        <span class="role">Autoridad</span>
+        <h3>DNC 2027: lo que una encuesta no ve</h3>
+        <dl>
+          <div><dt>Público</dt><dd>RR. HH. y capacitación (L&amp;D)</dd></div>
+          <div><dt>Mensaje</dt><dd>Un diagnóstico de necesidades que sirve mira 4 cosas: el contexto de la empresa, las tareas críticas del puesto, la observación en campo y los problemas que no son de capacitación.</dd></div>
+          <div><dt>Meta</dt><dd>Guardados y clics al artículo del blog (palabra clave DNC)</dd></div>
+        </dl>
+        <p class="ids">LI-05 · FB-05 · IG-05</p>
+      </article>
+      <article class="idea">
+        <span class="when">Lun 14 → Mar 15</span>
+        <span class="role">Conversión</span>
+        <h3>Tu procedimiento, convertido en simulador</h3>
+        <dl>
+          <div><dt>Público</dt><dd>Capacitación, operaciones y seguridad</dd></div>
+          <div><dt>Mensaje</dt><dd>Nos cuentas el proceso, O-Lab AI lo construye y tu equipo juega y aprende. Roleplay para lo que el equipo dice, simulador para lo que hace.</dd></div>
+          <div><dt>Meta</dt><dd>Solicitudes de demo (palabra clave SOP)</dd></div>
+        </dl>
+        <p class="ids">IG-06 · LI-06 · FB-06</p>
+      </article>
+    </div>
+    <div class="channels">
+      <div class="channel"><h3>LinkedIn · decisores</h3><p>Primera hora o mediodía. El enlace va en el primer comentario para no castigar el alcance.</p></div>
+      <div class="channel"><h3>Instagram · alcance visual</h3><p>Reels, carrusel e historias. Sin enlace en el post: la gente escribe una palabra clave por DM y recibe el enlace.</p></div>
+      <div class="channel"><h3>Facebook · comunidad</h3><p>Mediodía o salida del turno. Preguntas abiertas para comentar y el enlace dentro del post.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="calendario">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">02</span><h2>Calendario y horas</h2>
+      <p>Hora principal en CDMX y debajo la hora de Bogotá (una hora más). Sábado y domingo no hay publicaciones.</p></div>
+
+    <div class="day">
+      <div class="day-label">Mié 9 dic<small>Caso de picking</small></div>
+      <div class="slots">
+        <div class="slot internal"><div class="time">10:00<small>11:00 Bog</small></div><span class="chan">Interno</span><div class="what"><b>R-07</b><span>Revisión del día 7</span><small>Qué funcionó en la semana 1 y qué se ajusta</small></div><span class="pill todo">Interno</span></div>
+        <div class="slot"><div class="time">12:30<small>13:30 Bog</small></div><span class="chan">LinkedIn</span><div class="what"><b>LI-04</b><span>Pedido urgente. La ubicación dice 4471-B y la caja dice 4471-D.</span><small>Video 1:1 adaptado del reel · /demo en primer comentario</small></div><span class="pill todo">Se edita lun 7</span></div>
+        <div class="slot"><div class="time">19:30<small>20:30 Bog</small></div><span class="chan">Instagram</span><div class="what"><b>IG-04</b><span>Pedido urgente y la etiqueta no coincide. ¿A o B?</span><small>Reel maestro de 34 s · CTA: DM «PICKING»</small></div><span class="pill todo">Se edita lun 7</span></div>
+        <div class="slot"><div class="time">20:00<small>21:00 Bog</small></div><span class="chan">Historias</span><div class="what"><b>HS-03</b><span>¿Qué harías? Encuesta + reel + enlace</span><small>4 pantallas en IG y FB</small></div><span class="pill todo">Se prepara lun 7</span></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-label">Jue 10 dic<small>Guía y conversación</small></div>
+      <div class="slots">
+        <div class="slot"><div class="time">08:00<small>09:00 Bog</small></div><span class="chan">LinkedIn</span><div class="what"><b>LI-05</b><span>«¿En qué te gustaría capacitarte?» no es un DNC.</span><small>Documento PDF con las láminas de IG-05 · artículo en primer comentario</small></div><span class="pill todo">Se diseña vie 4</span></div>
+        <div class="slot"><div class="time">18:00<small>19:00 Bog</small></div><span class="chan">Facebook</span><div class="what"><b>FB-04</b><span>¿Qué harías tú? El código de la caja no coincide con la ubicación.</span><small>Reel nativo del video maestro · enlace a /demo en el post</small></div><span class="pill todo">Se edita lun 7</span></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-label">Vie 11 dic<small>Autoridad</small></div>
+      <div class="slots">
+        <div class="slot"><div class="time">12:00<small>13:00 Bog</small></div><span class="chan">Facebook</span><div class="what"><b>FB-05</b><span>¿Cómo deciden en tu empresa qué capacitar el próximo año?</span><small>Imagen adaptada de IG-05 · artículo en el post</small></div><span class="pill todo">Se diseña vie 4</span></div>
+        <div class="slot"><div class="time">13:00<small>14:00 Bog</small></div><span class="chan">Instagram</span><div class="what"><b>IG-05</b><span>Tu DNC 2027 no puede salir de una encuesta.</span><small>Carrusel maestro de 8 láminas · CTA: DM «DNC»</small></div><span class="pill todo">Se diseña vie 4</span></div>
+      </div>
+    </div>
+
+    <div class="day is-key">
+      <div class="day-label">Lun 14 dic<small>Producto por dentro</small></div>
+      <div class="slots">
+        <div class="slot internal"><div class="time">09:00<small>10:00 Bog</small></div><span class="chan">Interno</span><div class="what"><b>M-02</b><span>Corte de métricas a 48 horas</span><small>Piezas de completar ≠ estar listo, picking y DNC · DMs y Clientify</small></div><span class="pill todo">Interno</span></div>
+        <div class="slot"><div class="time">13:00<small>14:00 Bog</small></div><span class="chan">Instagram</span><div class="what"><b>IG-06</b><span>Así se convierte tu procedimiento en un simulador.</span><small>Reel maestro de 40 s con grabación de pantalla · CTA: DM «SOP»</small></div><span class="pill todo">Se edita mié 9</span></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-label">Mar 15 dic<small>Conversión</small></div>
+      <div class="slots">
+        <div class="slot"><div class="time">08:00<small>09:00 Bog</small></div><span class="chan">LinkedIn</span><div class="what"><b>LI-06</b><span>Roleplays para lo que tu equipo dice, simuladores para lo que hace.</span><small>Video 1:1 adaptado del reel · /demo en primer comentario</small></div><span class="pill todo">Se edita mié 9</span></div>
+        <div class="slot"><div class="time">12:00<small>13:00 Bog</small></div><span class="chan">Facebook</span><div class="what"><b>FB-06</b><span>¿Tienes un procedimiento que nadie lee?</span><small>Reel nativo del video maestro · enlace a /demo en el post</small></div><span class="pill todo">Se edita mié 9</span></div>
+        <div class="slot internal"><div class="time">16:00<small>17:00 Bog</small></div><span class="chan">Interno</span><div class="what"><b>R-14</b><span>Revisión del día 14</span><small>Qué canal y qué tipo de idea traen más oportunidades</small></div><span class="pill todo">Interno</span></div>
+      </div>
+    </div>
+
+    <div class="legend"><span class="pill ok">Listo</span><span class="pill warn">En edición</span><span class="pill todo">Pendiente</span><span>· Prueba de horarios, semana 2: el caso «¿Qué harías?» va en la franja B (mediodía o noche) y la guía DNC en la franja A. La pieza comercial siempre va en la franja A.</span></div>
+  </div>
+</section>
+
+<section id="piezas">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">03</span><h2>Piezas de la semana</h2>
+      <p>Una pieza maestra por idea y sus adaptaciones a los otros canales. Lo que se ve aquí es el guion y el texto aprobado; las piezas visuales se producen en los bloques de la sección 05.</p></div>
+
+    <article class="piece">
+      <div>
+        <div class="piece-head"><span class="id">IG-04 · LI-04 · FB-04</span><span class="pill todo">Se edita lun 7</span><h3>Reel «¿Qué harías? Picking contra reloj»</h3></div>
+        <p class="hook">«Pedido urgente y la etiqueta no coincide. ¿A o B?»</p>
+        <p class="sub">Guion · 34 s · 9:16</p>
+        <div class="beats">
+          <div class="beat"><span class="tc">0–3 s</span><b>Vas contra reloj. ¿A o B?</b><small>Pasillo de un CEDIS, operador con escáner y cronómetro 04:00</small></div>
+          <div class="beat"><span class="tc">3–8 s</span><b>Ubicación 4471-B · Caja 4471-D</b><small>Primer plano de las dos etiquetas</small></div>
+          <div class="beat"><span class="tc">8–14 s</span><b>A · Lo tomo / B · Lo comparo y reporto</b><small>Dos tarjetas sobre fondo gris oscuro</small></div>
+          <div class="beat"><span class="tc">14–16 s</span><b>Comenta A o B 👇</b><small>Cuenta regresiva 3-2-1</small></div>
+          <div class="beat"><span class="tc">16–22 s</span><b>A → devolución + retrabajo</b><small>La caja equivocada llega a un cliente molesto</small></div>
+          <div class="beat"><span class="tc">22–27 s</span><b>B → pedido correcto y error reportado</b><small>El operador se detiene y avisa al supervisor</small></div>
+          <div class="beat real"><span class="tc">27–31 s</span><b>Ubica, toma y confirma, contra reloj.</b><small>Pantalla real del simulador de picking</small></div>
+          <div class="beat"><span class="tc">31–34 s</span><b>Escribe PICKING por DM</b><small>Cierre en fondo blanco</small></div>
+        </div>
+        <p class="sub">Historias HS-03 · mié 9 · 20:00 CDMX</p>
+        <div class="beats">
+          <div class="beat"><span class="tc">Pantalla 1</span><b>¿Qué harías? La ubicación dice 4471-B. La caja dice 4471-D.</b><small>Encuesta «Lo tomo / Lo reporto»</small></div>
+          <div class="beat"><span class="tc">Pantalla 2</span><b>La respuesta 👉</b><small>Se comparte el reel IG-04</small></div>
+          <div class="beat"><span class="tc">Pantalla 3</span><b>Lo que cuesta un error de picking</b><small>Pregunta: «¿Cuál es el error más caro en tu almacén?»</small></div>
+          <div class="beat"><span class="tc">Pantalla 4</span><b>¿Quieres ver el simulador de picking?</b><small>Enlace «Ver demo» (<code>hs-03</code>) + palabra PICKING</small></div>
+        </div>
+      </div>
+      <dl class="spec">
+        <div><dt>Sale</dt><dd>LI: mié 9 · 12:30 CDMX / 13:30 Bog<br>IG: mié 9 · 19:30 CDMX / 20:30 Bog<br>FB: jue 10 · 18:00 CDMX / 19:00 Bog</dd></div>
+        <div><dt>Formato</dt><dd>Reel 9:16 (maestro) · video 1:1 en LinkedIn · reel nativo en Facebook</dd></div>
+        <div><dt>Público</dt><dd>Logística, CEDIS y capacitación operativa</dd></div>
+        <div><dt>Llamado a la acción</dt><dd>IG: DM «PICKING» · LI: /demo en primer comentario · FB: enlace en el post</dd></div>
+        <div><dt>Éxito</dt><dd>Interacción ≥ mediana del canal y ≥ 1 DM «PICKING»</dd></div>
+      </dl>
+    </article>
+
+    <article class="piece">
+      <div>
+        <div class="piece-head"><span class="id">IG-05 · LI-05 · FB-05</span><span class="pill todo">Se diseña vie 4</span><h3>Carrusel «Tu DNC 2027 no puede salir de una encuesta»</h3></div>
+        <p class="hook">«Si estás armando la detección de necesidades para el próximo año, guarda esto.»</p>
+        <p class="sub">Texto de las 8 láminas · boceto, no es el diseño final</p>
+        <div class="slides">
+          <div class="sl"><span class="n">01</span><b>Tu DNC 2027</b><span>no puede salir de una encuesta.</span></div>
+          <div class="sl"><span class="n">02</span><span>«¿En qué te gustaría capacitarte?» te dice qué le gusta a la gente.</span><b>No qué necesita el puesto.</b></div>
+          <div class="sl"><span class="n">03</span><b>Un DNC que sirve mira 4 cosas:</b><span></span></div>
+          <div class="sl"><span class="n">1</span><b>Contexto de la organización</b><span>Qué necesita lograr la empresa y qué está cambiando.</span></div>
+          <div class="sl"><span class="n">2</span><b>Anatomía del puesto</b><span>Separa las tareas críticas de las estándar.</span></div>
+          <div class="sl"><span class="n">3</span><b>Evaluación en campo</b><span>Observa el trabajo. Revisa los indicadores.</span></div>
+          <div class="sl dark"><span class="n">4</span><b>Fricciones que no son de capacitación</b><span>Software lento, insumos malos, liderazgo. Un curso no las arregla.</span></div>
+          <div class="sl"><span class="n">08</span><span>¿Quieres el artículo completo?</span><b>Escribe DNC por DM</b></div>
+        </div>
+        <div class="ver">
+          <div><b>LinkedIn · LI-05</b>Las 8 láminas en un documento PDF: «DNC 2027: 4 cosas que una encuesta no ve».</div>
+          <div><b>Facebook · FB-05</b>Una imagen: «¿Cómo decides qué capacitar en 2027?» con las 4 cosas en lista.</div>
+          <div><b>Instagram · IG-05</b>Carrusel de 8 láminas. La 7 va en fondo negro porque es la idea diferencial.</div>
+        </div>
+      </div>
+      <dl class="spec">
+        <div><dt>Sale</dt><dd>LI: jue 10 · 08:00 CDMX / 09:00 Bog<br>FB: vie 11 · 12:00 CDMX / 13:00 Bog<br>IG: vie 11 · 13:00 CDMX / 14:00 Bog</dd></div>
+        <div><dt>Formato</dt><dd>Carrusel 1080×1350 (maestro) · PDF en LinkedIn · imagen en Facebook</dd></div>
+        <div><dt>Público</dt><dd>RR. HH. y capacitación (L&amp;D)</dd></div>
+        <div><dt>Llamado a la acción</dt><dd>IG: DM «DNC» · LI: artículo en primer comentario · FB: artículo en el post</dd></div>
+        <div><dt>Éxito</dt><dd>Guardados ≥ 2 % del alcance y ≥ 1 clic o DM «DNC»</dd></div>
+      </dl>
+    </article>
+
+    <article class="piece">
+      <div>
+        <div class="piece-head"><span class="id">IG-06 · LI-06 · FB-06</span><span class="pill todo">Se edita mié 9</span><h3>Reel «Así se convierte tu procedimiento en un simulador»</h3></div>
+        <p class="hook">«¿Tienes un procedimiento que nadie lee?»</p>
+        <p class="sub">Guion · 40 s · 9:16 · grabación de pantalla real</p>
+        <div class="beats">
+          <div class="beat"><span class="tc">0–3 s</span><b>Tu procedimiento → un simulador</b><small>Manual impreso grueso cayendo sobre una mesa (escena ilustrativa)</small></div>
+          <div class="beat real"><span class="tc">3–12 s</span><b>1 Cuéntanos · 2 Lo construimos · 3 Tu equipo juega</b><small>Pantalla «Cómo se crea»</small></div>
+          <div class="beat real"><span class="tc">12–24 s</span><b>Tu empresa · Nivel · Idioma</b><small>Configurador «Hazlo tuyo» con una empresa ficticia</small></div>
+          <div class="beat real"><span class="tc">24–30 s</span><b>6 escenarios para empezar</b><small>Pedidos, picking, inspección, procedimientos, riesgos y emergencias</small></div>
+          <div class="beat real"><span class="tc">30–36 s</span><b>Roleplay: lo que dice. Simulador: lo que hace.</b><small>Tarjeta del roleplay con cliente molesto</small></div>
+          <div class="beat"><span class="tc">36–40 s</span><b>Escribe SOP por DM</b><small>Cierre en fondo blanco</small></div>
+        </div>
+      </div>
+      <dl class="spec">
+        <div><dt>Sale</dt><dd>IG: lun 14 · 13:00 CDMX / 14:00 Bog<br>LI: mar 15 · 08:00 CDMX / 09:00 Bog<br>FB: mar 15 · 12:00 CDMX / 13:00 Bog</dd></div>
+        <div><dt>Formato</dt><dd>Reel 9:16 (maestro) · video 1:1 en LinkedIn · reel nativo en Facebook</dd></div>
+        <div><dt>Público</dt><dd>Capacitación, operaciones y seguridad</dd></div>
+        <div><dt>Llamado a la acción</dt><dd>IG: DM «SOP» · LI: /demo en primer comentario · FB: /demo en el post</dd></div>
+        <div><dt>Éxito</dt><dd>≥ 1 DM «SOP» o solicitud de demo con el código de la pieza</dd></div>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section id="medicion">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">04</span><h2>Cómo vamos a medir</h2>
+      <p>Cada publicación lleva su propio código en el enlace (UTM). Así cada solicitud o mensaje se atribuye a la pieza exacta que lo generó.</p></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Pieza</th><th>Objetivo</th><th>Indicador de éxito</th><th>Dónde se mide</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">LI-04 · IG-04 · FB-04</td><td>Alcance y conversación</td><td>Interacción ≥ mediana del canal y ≥ 1 DM «PICKING»</td><td>Estadísticas nativas + bandeja de DM</td></tr>
+          <tr><td class="mono">HS-03</td><td>Conversación y clic</td><td>≥ 20 votos y ≥ 1 toque en el enlace</td><td>Estadísticas de historias (IG y FB)</td></tr>
+          <tr><td class="mono">LI-05 · FB-05 · IG-05</td><td>Autoridad</td><td>Guardados ≥ 2 % del alcance y ≥ 1 clic o DM «DNC»</td><td>Estadísticas nativas + clics con UTM</td></tr>
+          <tr><td class="mono">IG-06 · LI-06 · FB-06</td><td>Solicitudes de demo</td><td>≥ 1 DM «SOP» o formulario /demo con su código</td><td>Formulario de /demo + Clientify, por <code>utm_content</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="two">
+      <div class="note">
+        <h3>Revisión del día 7 · mié 9, 10:00 CDMX</h3>
+        <ul>
+          <li>¿Se publicó todo lo de la semana 1?</li>
+          <li>Registros a la demo en vivo por pieza, y si las UTM llegan a Clientify desde /demo.</li>
+          <li>DMs con 2027 e INCENDIO, e interacción del caso «¿Qué harías?» frente a la guía.</li>
+          <li><b>Si las UTM no llegan a Clientify, se arregla antes de seguir.</b> Si un canal no tuvo clics ni DMs, cambia su llamado a la acción.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Revisión del día 14 · mar 15, 16:00 CDMX</h3>
+        <ul>
+          <li>Clics, DMs y leads por canal, divididos entre las horas de producción de ese canal.</li>
+          <li>¿Qué tipo de idea (comercial, caso o guía) generó más DMs?</li>
+          <li>Comparación de horarios de las semanas 1 y 2.</li>
+          <li><b>El canal con más oportunidades por hora recibe primero el video maestro en las semanas 3 y 4.</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="produccion">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">05</span><h2>Bloques de producción</h2>
+      <p>Las piezas de esta semana se preparan antes: el carrusel DNC el vie 4 y el reel del picking el lun 7. Durante la semana se edita la pieza comercial y se adelanta la semana 3. Hora CDMX.</p></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Cuándo</th><th>Duración</th><th>Trabajo</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">Mié 9 · 10:00</td><td class="mono">45 min</td><td>Revisión del día 7: decidir y anotar los ajustes</td></tr>
+          <tr><td class="mono">Mié 9 · 15:00</td><td class="mono">2 h</td><td>Editar el reel IG-06 y sus versiones; programar IG-06, LI-06 y FB-06</td></tr>
+          <tr><td class="mono">Vie 11 · 15:00</td><td class="mono">2 h 30</td><td>Grabar voces y generar escenas de la semana 3; diseñar sus carruseles</td></tr>
+          <tr><td class="mono">Lun 14 · 09:00</td><td class="mono">30 min</td><td>Métricas a 48 horas; revisar DMs y Clientify</td></tr>
+          <tr><td class="mono">Lun 14 · 15:00</td><td class="mono">2 h</td><td>Editar el reel de la semana 3 y programar la semana completa</td></tr>
+          <tr><td class="mono">Mar 15 · 16:00</td><td class="mono">45 min</td><td>Revisión del día 14</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="total"><b>8 h 30</b><span class="muted">reservadas en la semana, más la gestión de comentarios y DMs.</span></p>
+  </div>
+</section>
+
+<section id="pendientes">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">06</span><h2>Pendientes antes de publicar</h2></div>
+    <ol class="todo-list">
+      <li><span class="pill todo">Diseño</span><div><h3>Carrusel DNC (IG-05) y sus versiones</h3><p>8 láminas, el PDF de LinkedIn y la imagen de Facebook. Sale el jueves 10 a las 08:00 CDMX en LinkedIn.</p></div></li>
+      <li><span class="pill todo">Video</span><div><h3>Reel del picking (IG-04)</h3><p>Generar las escenas, grabar la voz y editar. Antes de grabar, confirmar en el escenario de picking del simulador que las opciones A y B coinciden con las del simulador; si no, se adaptan.</p></div></li>
+      <li><span class="pill todo">Video</span><div><h3>Reel del procedimiento (IG-06)</h3><p>Grabación de pantalla de la plataforma. Se usa un nombre de empresa ficticio, nunca el de un cliente real.</p></div></li>
+      <li><span class="pill todo">Acceso</span><div><h3>Cuenta demo de la plataforma</h3><p>Para la captura real del simulador de picking (segundos 27 a 31). Si no llega a tiempo, se usa la tarjeta pública del escenario.</p></div></li>
+      <li><span class="pill todo">Revisión</span><div><h3>Escenas generadas con IA</h3><p>Llevan la etiqueta «Escena ilustrativa». Los códigos 4471-B y 4471-D son ficticios y se agregan como texto en la edición.</p></div></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Plan orgánico 30 días de O-Lab AI · Semana 2 · Horas en CDMX con equivalencia en Bogotá.</div>
+</footer>
+</body>
+</html>
